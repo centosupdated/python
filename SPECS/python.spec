@@ -106,7 +106,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 10%{?dist}
+Release: 16%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -864,6 +864,16 @@ Patch190: 00190-gdb-fix-ppc64-failures.patch
 # rhbz#1019345
 Patch191: 00191-add-RPATH-to-elementtree.patch
 
+# 00192 #
+# Fix missing documentation for some keywords
+# rhbz#1032116
+Patch192: 00192-Fix-missing-documentation-for-some-keywords.patch
+
+# 00193 #
+# Fix buffer overflow (upstream patch, http://bugs.python.org/issue20246)
+# rhbz#1062376
+Patch193: 00193-buffer-overflow.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1219,6 +1229,8 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch189 -p1
 %patch190 -p0
 %patch191 -p1
+%patch192 -p1
+%patch193 -p1
 
 
 # This shouldn't be necesarry, but is right now (2.2a3)
@@ -1247,6 +1259,13 @@ if pkg-config openssl ; then
   export CFLAGS="$CFLAGS $(pkg-config --cflags openssl)"
   export LDFLAGS="$LDFLAGS $(pkg-config --libs-only-L openssl)"
 fi
+# compile with -O3 for ppc64 as requested in
+# https://bugzilla.redhat.com/show_bug.cgi?id=1051076
+%ifarch %{power64}
+export CFLAGS="$CFLAGS -O3"
+export CXXFLAGS="$CXXFLAGS -O3"
+export OPT="$OPT -O3"
+%endif
 # Force CC
 export CC=gcc
 
@@ -1403,6 +1422,7 @@ make install DESTDIR=%{buildroot}
 #  /usr/lib/libpython2.6.so.1.0-gdb.py
 # but doing so generated noise when ldconfig was rerun (rhbz:562980)
 #
+
 %if 0%{?with_gdb_hooks}
 DirHoldingGdbPy=%{_prefix}/lib/debug/%{_libdir}
 PathOfGdbPy=$DirHoldingGdbPy/$PyInstSoName.debug-gdb.py
@@ -1643,7 +1663,11 @@ sed -i "s|^#\!.\?/usr/bin.*$|#\! %{__python}|" \
   %{buildroot}%{demo_dir}/pdist/rrcs \
   %{buildroot}%{site_packages}/pynche/pynche
 
-
+# Make library-files user writable
+# rhbz#1046276
+/usr/bin/chmod 755 %{buildroot}%{dynload_dir}/*.so
+/usr/bin/chmod 755 %{buildroot}%{_libdir}/libpython%{pybasever}.so.1.0
+/usr/bin/chmod 755 %{buildroot}%{_libdir}/libpython%{pybasever}_d.so.1.0
 
 # ======================================================
 # Running the upstream test suite
@@ -2061,6 +2085,28 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Mon Feb 10 2014 Tomas Radej <tradej@redhat.com> - 2.7.5-16
+- Fix buffer overflow (upstream patch)
+Resolves: rhbz#1062376
+
+* Tue Jan 28 2014 Daniel Mach <dmach@redhat.com> - 2.7.5-15
+- Mass rebuild 2014-01-24
+
+* Tue Jan 14 2014 Matej Stuchlik <mstuchli@redhat.com> - 2.7.5-14
+- Fix missing documentation for some keywords
+Resolves: rhbz#1032116
+
+* Mon Jan 13 2014 Matej Stuchlik <mstuchli@redhat.com> - 2.7.5-13
+- Make library-files user writable
+Resolves: rhbz#1046276
+
+* Fri Jan 10 2014 Bohuslav Kabrda <bkabrda@redhat.com> - 2.7.5-12
+- Use -O3 when building on ppc64.
+Resolves: rhbz#1051076
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.7.5-11
+- Mass rebuild 2013-12-27
+
 * Thu Nov 07 2013 Matej Stuchlik <mstuchli@redhat.com> - 2.7.5-10
 - Added an explicit RPATH to _elementtree.so
 Resolves: rhbz#1019345
