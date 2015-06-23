@@ -45,7 +45,7 @@
 %global with_systemtap 1
 
 # some arches don't have valgrind so we need to disable its support on them
-%ifarch %{ix86} x86_64 ppc %{power64} s390x
+%ifarch %{ix86} x86_64 ppc %{power64} s390x aarch64
 %global with_valgrind 1
 %else
 %global with_valgrind 0
@@ -106,7 +106,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 16%{?dist}
+Release: 18%{?dist}.1
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -874,6 +874,16 @@ Patch192: 00192-Fix-missing-documentation-for-some-keywords.patch
 # rhbz#1062376
 Patch193: 00193-buffer-overflow.patch
 
+# 00194 #
+# Make GDB test pass even if GDB prints program counter for
+# the first trace frame
+Patch194: 00194-gdb-dont-fail-on-frame-with-address.patch
+
+# 0195 #
+# Make multiprocessing ignore EINTR
+# rhbz#1181624
+Patch195: 00195-make-multiproc-ignore-EINTR.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1231,6 +1241,8 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch191 -p1
 %patch192 -p1
 %patch193 -p1
+%patch194 -p0
+%patch195 -p1
 
 
 # This shouldn't be necesarry, but is right now (2.2a3)
@@ -2085,6 +2097,18 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Thu Apr 09 2015 Robert Kuska <rkuska@redhat.com> - 2.7.5-18.1
+- make multiprocessing ignore EINTR
+Resolves: rhbz#1210347
+
+* Wed Sep  3 2014 Peter Robinson <pbrobinson@redhat.com> 2.7.5-18
+- valgrind is now supported on aarch64/ppc64le
+Resolves: rhbz#1137039
+
+* Thu Aug 07 2014 Slavek Kabrda <bkabrda@redhat.com> - 2.7.5-17
+- Fix building on ppc64le (fix test_gdb, disable valgrind support).
+Resolves: rhbz#1125657
+
 * Mon Feb 10 2014 Tomas Radej <tradej@redhat.com> - 2.7.5-16
 - Fix buffer overflow (upstream patch)
 Resolves: rhbz#1062376
