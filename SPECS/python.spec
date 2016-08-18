@@ -106,7 +106,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 34%{?dist}
+Release: 38%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -1019,6 +1019,42 @@ Patch227: 00227-accept-none-keyfile-loadcertchain.patch
 # Resolves: rhbz#1259421
 Patch228: 00228-backport-ssl-version.patch
 
+# 00229 #
+# Adjusted tests to acknowledge lack of SSLv2 support
+# Resolves: rhbz#1315310
+Patch229: 00229-Expect-a-failure-when-trying-to-connect-with-SSLv2-c.patch
+
+# 00230 #
+# Force all child threads to terminate in TestForkInThread, so no zombie
+# processes get left behind with stalled threads which hang Python builds.
+# https://bugs.python.org/issue26456
+# Resolves: rhbz#1365200
+Patch230: 00230-force-all-child-threads-to-terminate-in-TestForkInThread.patch
+
+# 00237 #
+# CVE-2016-0772 python: smtplib StartTLS stripping attack
+#   https://bugzilla.redhat.com/show_bug.cgi?id=1303647
+#   FIXED UPSTREAM: https://hg.python.org/cpython/rev/b3ce713fb9be
+# Raise an error when STARTTLS fails
+# Resolves: rhbz#1346356
+Patch237: 00237-CVE-2016-0772-smtplib.patch
+
+# 00238 #
+# CVE-2016-5699 python: http protocol steam injection attack
+#   https://bugzilla.redhat.com/show_bug.cgi?id=1303699
+#   FIXED UPSTREAM: https://hg.python.org/cpython/rev/1c45047c5102
+# Disabled HTTP header injections in httplib
+# Resolves: rhbz#1346356
+Patch238: 00238-CVE-2016-5699-httplib.patch
+
+# 00242 #
+# HTTPoxy attack (CVE-2016-1000110)
+# https://httpoxy.org/
+# FIXED UPSTREAM: http://bugs.python.org/issue27568
+# Based on a patch by Rémi Rampin
+# Resolves: rhbz#1359163
+Patch242: 00242-CVE-2016-1000110-httpoxy.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1410,7 +1446,11 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch225 -p1
 %patch227 -p1
 %patch228 -p1
-
+%patch229 -p1
+%patch230 -p1
+%patch237 -p1
+%patch238 -p1
+%patch242 -p1
 
 
 # This shouldn't be necesarry, but is right now (2.2a3)
@@ -2280,6 +2320,25 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Tue Aug 09 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-38
+- Fix for CVE-2016-1000110 HTTPoxy attack
+Resolves: rhbz#1359163
+
+* Tue Aug 09 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-37
+- Force all child threads to terminate in TestForkInThread
+Resolves: rhbz#1365200
+
+* Tue Jun 21 2016 Tomas Orsava <torsava@redhat.com> - 2.7.5-36
+- Fix for CVE-2016-0772 python: smtplib StartTLS stripping attack (rhbz#1303647)
+  Raise an error when STARTTLS fails (upstream patch)
+- Fix for CVE-2016-5699 python: http protocol steam injection attack (rhbz#1303699)
+  Disabled HTTP header injections in httplib (upstream patch)
+Resolves: rhbz#1346356
+
+* Thu Mar 10 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-35
+- Adjusted tests to acknowledge lack of SSLv2 support
+Resolves: rhbz#1351584
+
 * Fri Oct 09 2015 Matej Stuchlik <mstuchli@redhat.com> - 2.7.5-34
 - Revert fix for rhbz#1117751 as it leads to regressions
 Resolves: rhbz#1117751
