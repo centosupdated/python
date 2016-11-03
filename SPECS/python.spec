@@ -106,7 +106,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 39%{?dist}
+Release: 48%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -987,7 +987,8 @@ Patch219: 00219-pep466-fix-referenced-sslwrap.patch
 Patch220: 00220-pep466-allow-passing-ssl-urrlib-httplib.patch
 # 00221 #
 # Patch214 remove sslwrap from _ssl.c this so we have to reimplement it
-Patch221: 00221-pep466-backport-sslwrap-c-ssl.patch
+#Patch221: 00221-pep466-backport-sslwrap-c-ssl.patch
+# Backporting sslwrap introduces regressions so patch 221 was dropped (rhbz#1331425)
 # 00222 #
 # test_ssl: fails on recent libressl version with BAD_DH_P_LENGTH
 # https://bugs.python.org/issue23844
@@ -1009,8 +1010,9 @@ Patch224: 00224-pep476-add-toggle-for-cert-verify.patch
 Patch225: 00225-cprofile-sort-option.patch
 
 # 00227 #
-# Make load_cert_chain function of SSLContext accept
-# keyfile which is set to None
+# Make load_cert_chain function of SSLContext accept a
+# keyfile argument set to None
+# Upstream issue: http://bugs.python.org/issue22787
 # Resolves: rhbz#1250611
 Patch227: 00227-accept-none-keyfile-loadcertchain.patch
 
@@ -1026,39 +1028,84 @@ Patch229: 00229-Expect-a-failure-when-trying-to-connect-with-SSLv2-c.patch
 
 # 00230 #
 # Force all child threads to terminate in TestForkInThread, so no zombie
-# processes get left behind with stalled threads which hang Python builds.
+# processes get left behind with stalled threads which hang Python builds
 # https://bugs.python.org/issue26456
-# Resolves: rhbz#1365200
+# Resolves: rhbz#1313259
 Patch230: 00230-force-all-child-threads-to-terminate-in-TestForkInThread.patch
 
 # 00231 #
 # Fix hashlib algorithms breaking by initializing OpenSSL_add_all_digests
 # function in _hashlib library of _hashopenssl.c module
-# Resolves: rhbz#1371132
+# Resolves: rhbz#1295459
 Patch231: 00231-Initialize-OpenSSL_add_all_digests-in-_hashlib.patch
+
+# 00232 #
+# Removal of the '$Date$' placeholder on the python(1) man page footer,
+# which does not expand during build
+# http://bugs.python.org/issue17167
+# Resolves: rhbz#1268310
+Patch232: 00232-man-page-date-macro-removal.patch
+
+# 00233 #
+# Backport of Computed Goto dispatch
+# http://bugs.python.org/issue4753
+# https://lwn.net/Articles/646888/
+# Resolves: rhbz#1289277
+Patch233: 00233-Computed-Goto-dispatch.patch
+
+# 00234 #
+# Updated implementation of PEP493
+# The following features were backported:
+# https://www.python.org/dev/peps/pep-0493/#feature-configuration-api
+# https://www.python.org/dev/peps/pep-0493/#feature-environment-based-configuration
+# Combined usage explained:
+# https://www.python.org/dev/peps/pep-0493/#recommendation-for-combined-feature-backports
+# Resolves: rhbz#1315758
+Patch234: 00234-PEP493-updated-implementation.patch
+
+# 0235 #
+# JSON decoder lone surrogates fix.
+# https://bugs.python.org/issue11489
+# Resolves: rhbz#1301017
+Patch235: 00235-JSON-decoder-lone-surrogates-fix.patch
+
+# 0236 #
+# Fix for iteration over files vith very long lines
+# http://bugs.python.org/issue22526
+# Resolves: rhbz#1271760
+Patch236: 00236-use-Py_ssize_t-for-file-offset-and-length-computations-in-iteration.patch
 
 # 00237 #
 # CVE-2016-0772 python: smtplib StartTLS stripping attack
 #   https://bugzilla.redhat.com/show_bug.cgi?id=1303647
 #   FIXED UPSTREAM: https://hg.python.org/cpython/rev/b3ce713fb9be
 # Raise an error when STARTTLS fails
-# Resolves: rhbz#1346356
+# Resolves: rhbz#1346357
 Patch237: 00237-CVE-2016-0772-smtplib.patch
 
 # 00238 #
 # CVE-2016-5699 python: http protocol steam injection attack
-#   https://bugzilla.redhat.com/show_bug.cgi?id=1303699
-#   FIXED UPSTREAM: https://hg.python.org/cpython/rev/1c45047c5102
+# https://bugzilla.redhat.com/show_bug.cgi?id=1303699
+# FIXED UPSTREAM: https://hg.python.org/cpython/rev/1c45047c5102
 # Disabled HTTP header injections in httplib
-# Resolves: rhbz#1346356
+# Resolves: rhbz#1346357
 Patch238: 00238-CVE-2016-5699-httplib.patch
+
+# 00241 #
+# CVE-2016-5636: http://seclists.org/oss-sec/2016/q2/560
+# https://hg.python.org/cpython/rev/985fc64c60d6/
+# https://hg.python.org/cpython/rev/2edbdb79cd6d
+# Fix possible integer overflow and heap corruption in zipimporter.get_data()
+# FIXED UPSTREAM: https://bugs.python.org/issue26171
+# Resolves: rhbz#1356364
+Patch241: 00241-CVE-2016-5636-buffer-overflow-in-zipimport-module-fix.patch
 
 # 00242 #
 # HTTPoxy attack (CVE-2016-1000110)
 # https://httpoxy.org/
 # FIXED UPSTREAM: http://bugs.python.org/issue27568
 # Based on a patch by Rémi Rampin
-# Resolves: rhbz#1359163
+# Resolves: rhbz#1359164
 Patch242: 00242-CVE-2016-1000110-httpoxy.patch
 
 # (New patches go here ^^^)
@@ -1445,7 +1492,7 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch218 -p1
 %patch219 -p1
 %patch220 -p1
-%patch221 -p1
+# 00221: Dropped because of regressions
 %patch222 -p1
 %patch223 -p1
 %patch224 -p1
@@ -1455,8 +1502,14 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch229 -p1
 %patch230 -p1
 %patch231 -p1
+%patch232 -p1
+%patch233 -p1
+%patch234 -p1
+%patch235 -p1
+%patch236 -p1
 %patch237 -p1
 %patch238 -p1
+%patch241 -p1
 %patch242 -p1
 
 
@@ -1900,8 +1953,8 @@ sed -i "s|^#\!.\?/usr/bin.*$|#\! %{__python}|" \
 /usr/bin/chmod 755 %{buildroot}%{_libdir}/libpython%{pybasever}.so.1.0
 /usr/bin/chmod 755 %{buildroot}%{_libdir}/libpython%{pybasever}_d.so.1.0
 
-mkdir %{buildroot}%{_sysconfdir}/tmpfiles.d
-cp %{SOURCE9} %{buildroot}%{_sysconfdir}/tmpfiles.d/python.conf
+mkdir %{buildroot}%{_tmpfilesdir}
+cp %{SOURCE9} %{buildroot}%{_tmpfilesdir}/python.conf
 
 # ======================================================
 # Running the upstream test suite
@@ -1998,7 +2051,7 @@ rm -fr %{buildroot}
 %dir %{pylibdir}
 %dir %{dynload_dir}
 %dir %{_sysconfdir}/python
-%{_sysconfdir}/tmpfiles.d/python.conf
+%{_tmpfilesdir}/python.conf
 %config(noreplace) %{_sysconfdir}/python/cert-verification.cfg
 %{dynload_dir}/Python-%{version}-py%{pybasever}.egg-info
 %{dynload_dir}/_bisectmodule.so
@@ -2327,29 +2380,67 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
-* Mon Aug 29 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-39
-- Fix hashlib algorithms breaking by initializing OpenSSL_add_all_digests
-function in _hashlib library
-Resolves: rhbz#1371132
-
-* Tue Aug 09 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-38
+* Mon Aug 01 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-48
 - Fix for CVE-2016-1000110 HTTPoxy attack
-Resolves: rhbz#1359163
+Resolves: rhbz#1359164
 
-* Tue Aug 09 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-37
-- Force all child threads to terminate in TestForkInThread
-Resolves: rhbz#1365200
+* Mon Jul 11 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-47
+- Fix for CVE-2016-5636: possible integer overflow and heap corruption in zipimporter.get_data()
+Resolves: rhbz#1356364
 
-* Tue Jun 21 2016 Tomas Orsava <torsava@redhat.com> - 2.7.5-36
+* Mon Jul 11 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-46
+- Drop patch 221 that backported sslwrap function since it was introducing regressions
+- Refactor patch 227
+Resolves: rhbz#1331425
+
+* Tue Jun 21 2016 Tomas Orsava <torsava@redhat.com> - 2.7.5-45
 - Fix for CVE-2016-0772 python: smtplib StartTLS stripping attack (rhbz#1303647)
   Raise an error when STARTTLS fails (upstream patch)
 - Fix for CVE-2016-5699 python: http protocol steam injection attack (rhbz#1303699)
   Disabled HTTP header injections in httplib (upstream patch)
-Resolves: rhbz#1346356
+Resolves: rhbz#1346357
+
+* Wed May 4 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-44
+- Fix iteration over files with very long lines
+Resolves: rhbz#1271760
+
+* Tue May 3 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-43
+- Move python.conf from /etc/tmpfiles.d/ to /usr/lib/tmpfiles.d/
+Resolves: rhbz#1288426
+
+* Mon Apr 4 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-42
+- JSON decoder lone surrogates fix
+Resolves: rhbz#1301017
+
+* Mon Apr 4 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-41
+- Updated PEP493 implementation
+Resolves: rhbz#1315758
+
+* Thu Mar 31 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-40
+- Backport of Computed Goto dispatch
+Resolves: rhbz#1289277
+
+* Mon Mar 21 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-39
+- Removal of the '$Date$' placeholder on the python(1) man page footer,
+which does not expand during build
+Resolves: rhbz#1268310
+
+* Thu Mar 17 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-38
+- Fix hashlib algorithms breaking by initializing OpenSSL_add_all_digests
+function in _hashlib library
+Resolves: rhbz#1295459
+
+* Thu Mar 17 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-37
+- Change HTTPS certificate verification to platform_default
+Resolves: rhbz#1278429
+
+* Wed Mar 16 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-36
+- Force all child threads to terminate in TestForkInThread
+Resolves: rhbz#1313259
 
 * Thu Mar 10 2016 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-35
 - Adjusted tests to acknowledge lack of SSLv2 support
-Resolves: rhbz#1351584
+Resolves: rhbz#1315310
 
 * Fri Oct 09 2015 Matej Stuchlik <mstuchli@redhat.com> - 2.7.5-34
 - Revert fix for rhbz#1117751 as it leads to regressions
