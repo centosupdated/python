@@ -106,7 +106,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 68%{?dist}
+Release: 69%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -1228,6 +1228,12 @@ Patch295: 00295-fix-https-behind-proxy.patch
 # Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1546351
 Patch296: 00296-Readd-the-private-_set_hostport-api-to-httplib.patch
 
+# 00305 #
+# Remove 3DES from the cipher list to mitigate CVE-2016-2183 (sweet32).
+# FIXED UPSTREAM: https://bugs.python.org/issue27850
+# Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1584545
+Patch305: 00305-CVE-2016-2183.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1652,6 +1658,7 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch287 -p1
 %patch295 -p1
 %patch296 -p1
+%patch305 -p1
 
 
 # This shouldn't be necesarry, but is right now (2.2a3)
@@ -2525,6 +2532,10 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Wed May 30 2018 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-70
+- Remove 3DS cipher to mitigate CVE-2016-2183 (sweet32).
+Resolves: rhbz#1584545
+
 * Mon Feb 19 2018 Tomas Orsava <torsava@redhat.com> - 2.7.5-68
 - Add Conflicts tag with old virtualenv versions due to new behaviour of
   httplib (patch 295)
