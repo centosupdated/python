@@ -1754,7 +1754,7 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch324 -p1
 %patch325 -p1
 
-%ifarch %{arm} %{ix86}
+%ifarch %{arm} %{ix86} ppc
 %patch99999 -p1
 %endif
 
@@ -2629,7 +2629,7 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
-* Tue Aug 12 2019 Pablo Greco <pgreco@centosproject.org> - 2.7.5-86
+* Tue Aug 13 2019 Pablo Greco <pgreco@centosproject.org> - 2.7.5-86
 - Fix regex processing in 32 bit arches
 
 * Tue Jun 11 2019 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-86
