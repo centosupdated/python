@@ -1307,6 +1307,8 @@ Patch324: 00324-disallow-control-chars-in-http-urls.patch
 # Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1704174
 Patch325: 00325-CVE-2019-9948.patch
 
+Patch99999: 99999-python-2.7.5-issues-17979-17998.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1752,6 +1754,9 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch324 -p1
 %patch325 -p1
 
+%ifarch %{arm} %{ix86}
+%patch99999 -p1
+%endif
 
 # This shouldn't be necesarry, but is right now (2.2a3)
 find -name "*~" |xargs rm -f
@@ -2624,6 +2629,9 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Tue Aug 12 2019 Pablo Greco <pgreco@centosproject.org> - 2.7.5-86
+- Fix regex processing in 32 bit arches
+
 * Tue Jun 11 2019 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-86
 - Security fix for CVE-2019-10160
 Resolves: rhbz#1718388
