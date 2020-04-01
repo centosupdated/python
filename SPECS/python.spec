@@ -1343,6 +1343,7 @@ Patch332: 00332-CVE-2019-16056.patch
 #   %%{regenerate_autotooling_patch}
 # above:
 Patch5000: 05000-autotool-intermediates.patch
+Patch99999: 99999-python-2.7.5-issues-17979-17998.patch
 
 # ======================================================
 # Additional metadata, and subpackages
@@ -1766,6 +1767,9 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch330 -p1
 %patch332 -p1
 
+%ifarch %{arm} %{ix86} ppc
+%patch99999 -p1
+%endif
 
 # This shouldn't be necesarry, but is right now (2.2a3)
 find -name "*~" |xargs rm -f
