@@ -114,7 +114,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 88%{?dist}
+Release: 89%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -1319,6 +1319,14 @@ Patch330: 00330-CVE-2018-20852.patch
 # Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1750773
 Patch332: 00332-CVE-2019-16056.patch
 
+# 00344 #
+# Fix CVE-2019-16935: XSS vulnerability in the documentation XML-RPC server in server_title field
+# Fixed upstream: https://bugs.python.org/issue38243
+# Resolves: https://bugzilla.redhat.com/show_bug.cgi?id=1797998
+# Also fix a race condition affecting the test
+# Fixed upstream: https://bugs.python.org/issue27614
+Patch344: 00344-CVE-2019-16935.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1765,6 +1773,7 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch325 -p1
 %patch330 -p1
 %patch332 -p1
+%patch344 -p1
 
 
 # This shouldn't be necesarry, but is right now (2.2a3)
@@ -2638,6 +2647,10 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Fri Mar 20 2020 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-89
+- Security fix for CVE-2019-16935
+Resolves: rhbz#1797998
+
 * Wed Sep 25 2019 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-88
 - Security fix for CVE-2019-16056
 Resolves: rhbz#1750773
