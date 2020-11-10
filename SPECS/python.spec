@@ -114,7 +114,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 89%{?dist}
+Release: 90%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -142,6 +142,7 @@ BuildRequires: gcc-c++
 %if %{with_gdbm}
 BuildRequires: gdbm-devel
 %endif
+BuildRequires: git-core
 BuildRequires: glibc-devel
 BuildRequires: gmp-devel
 BuildRequires: libdb-devel
@@ -1327,6 +1328,12 @@ Patch332: 00332-CVE-2019-16056.patch
 # Fixed upstream: https://bugs.python.org/issue27614
 Patch344: 00344-CVE-2019-16935.patch
 
+# 00351 #
+# Avoid infinite loop when reading specially crafted TAR files using the tarfile module
+# (CVE-2019-20907).
+# See: https://bugs.python.org/issue39017
+Patch351: 00351-cve-2019-20907-fix-infinite-loop-in-tarfile.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1351,8 +1358,6 @@ Patch344: 00344-CVE-2019-16935.patch
 #   %%{regenerate_autotooling_patch}
 # above:
 Patch5000: 05000-autotool-intermediates.patch
-
-Patch99999: 99999-python-2.7.5-issues-17979-17998.patch
 
 # ======================================================
 # Additional metadata, and subpackages
@@ -1777,9 +1782,9 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch332 -p1
 %patch344 -p1
 
-%ifarch %{arm} %{ix86} ppc
-%patch99999 -p1
-%endif
+
+# Patch 351 adds binary file for testing. We need to apply it using Git.
+git apply %{PATCH351}
 
 # This shouldn't be necesarry, but is right now (2.2a3)
 find -name "*~" |xargs rm -f
@@ -2652,6 +2657,10 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Fri Jul 31 2020 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-90
+- Avoid infinite loop when reading specially crafted TAR files (CVE-2019-20907)
+Resolves: rhbz#1856481
+
 * Fri Mar 20 2020 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-89
 - Security fix for CVE-2019-16935
 Resolves: rhbz#1797998
