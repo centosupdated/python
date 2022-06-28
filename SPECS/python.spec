@@ -1414,6 +1414,8 @@ Patch380: 00380-update-test-certs.patch
 # above:
 Patch5000: 05000-autotool-intermediates.patch
 
+Patch99999: 99999-python-2.7.5-issues-17979-17998.patch
+
 # ======================================================
 # Additional metadata, and subpackages
 # ======================================================
@@ -1842,6 +1844,9 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch378 -p1
 %patch380 -p1
 
+%ifarch %{arm} %{ix86} ppc
+%patch99999 -p1
+%endif
 
 # Patch 351 adds binary file for testing. We need to apply it using Git.
 git apply %{PATCH351}
