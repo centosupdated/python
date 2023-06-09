@@ -114,7 +114,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 92%{?dist}
+Release: 93%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -1389,6 +1389,18 @@ Patch378: 00378-support-expat-2-4-5.patch
 # https://github.com/python/cpython/commit/49d65958e13db03b9a4240d8bdaff1a4be69a1d7
 Patch380: 00380-update-test-certs.patch
 
+# 00399 #
+# gh-102153: Start stripping C0 control and space chars in `urlsplit` (GH-102508) (#104575)
+#
+# * gh-102153: Start stripping C0 control and space chars in `urlsplit` (GH-102508)
+#
+# `urllib.parse.urlsplit` has already been respecting the WHATWG spec a bit GH-25595.
+#
+# This adds more sanitizing to respect the "Remove any leading C0 control or space from input" [rule](https://url.spec.whatwg.org/GH-url-parsing:~:text=Remove%%20any%%20leading%%20and%%20trailing%%20C0%%20control%%20or%%20space%%20from%%20input.) in response to [CVE-2023-24329](https://nvd.nist.gov/vuln/detail/CVE-2023-24329).
+#
+# Backported to Python 2 from Python 3.12.
+Patch399: 00399-CVE-2023-24329.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1413,8 +1425,6 @@ Patch380: 00380-update-test-certs.patch
 #   %%{regenerate_autotooling_patch}
 # above:
 Patch5000: 05000-autotool-intermediates.patch
-
-Patch99999: 99999-python-2.7.5-issues-17979-17998.patch
 
 # ======================================================
 # Additional metadata, and subpackages
@@ -1843,10 +1853,8 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch377 -p1
 %patch378 -p1
 %patch380 -p1
+%patch399 -p1
 
-%ifarch %{arm} %{ix86} ppc
-%patch99999 -p1
-%endif
 
 # Patch 351 adds binary file for testing. We need to apply it using Git.
 git apply %{PATCH351}
@@ -2722,6 +2730,10 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Thu May 25 2023 Lumír Balhar <lbalhar@redhat.com> - 2.7.5-93
+- Fix for CVE-2023-24329
+Resolves: rhbz#2173917
+
 * Tue May 24 2022 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-92
 - Security fix for CVE-2021-3177
 Resolves: rhbz#1918168
