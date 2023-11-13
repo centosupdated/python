@@ -114,7 +114,7 @@ Summary: An interpreted, interactive, object-oriented programming language
 Name: %{python}
 # Remember to also rebase python-docs when changing this:
 Version: 2.7.5
-Release: 93%{?dist}
+Release: 94%{?dist}
 License: Python
 Group: Development/Languages
 Requires: %{python}-libs%{?_isa} = %{version}-%{release}
@@ -1401,6 +1401,18 @@ Patch380: 00380-update-test-certs.patch
 # Backported to Python 2 from Python 3.12.
 Patch399: 00399-CVE-2023-24329.patch
 
+# 00404 #
+# CVE-2023-40217
+#
+# Security fix for CVE-2023-40217: Bypass TLS handshake on closed sockets
+# Resolved upstream: https://github.com/python/cpython/issues/108310
+# Fixups added on top:
+# https://github.com/python/cpython/pull/108352
+# https://github.com/python/cpython/pull/108408
+#
+# Backported from Python 3.8
+Patch404: 00404-cve-2023-40217.patch
+
 # (New patches go here ^^^)
 #
 # When adding new patches to "python" and "python3" in Fedora 17 onwards,
@@ -1854,6 +1866,7 @@ mv Modules/cryptmodule.c Modules/_cryptmodule.c
 %patch378 -p1
 %patch380 -p1
 %patch399 -p1
+%patch404 -p1
 
 
 # Patch 351 adds binary file for testing. We need to apply it using Git.
@@ -2730,6 +2743,10 @@ rm -fr %{buildroot}
 # ======================================================
 
 %changelog
+* Wed Sep 27 2023 Charalampos Stratakis <cstratak@redhat.com> - 2.7.5-94
+- Security fix for CVE-2023-40217
+Resolves: RHEL-9615
+
 * Thu May 25 2023 Lumír Balhar <lbalhar@redhat.com> - 2.7.5-93
 - Fix for CVE-2023-24329
 Resolves: rhbz#2173917
